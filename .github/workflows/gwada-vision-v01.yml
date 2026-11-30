@@ -1,18 +1,27 @@
 name: GWADA Vision V0.1 - APK test
+
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gwada-vision-v01.yml'
+      - 'samples/CameraAccess/**'
+
 permissions:
   contents: read
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v4
       - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
       - name: Build APK
         working-directory: samples/CameraAccess
@@ -24,3 +33,4 @@ jobs:
           name: GWADA-Vision-V0.1-test
           path: samples/CameraAccess/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
